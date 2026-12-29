@@ -65,7 +65,7 @@ CUSTOM_CSS = """
   }
 
   .block-container {
-    padding-top: 4.2rem !important;
+    padding-top: 3.8rem !important;
     padding-bottom: 2.5rem !important;
     max-width: 1380px !important;
   }
@@ -505,15 +505,36 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     st.markdown('<div class="sidebar-section">Tùy chỉnh giao diện</div>', unsafe_allow_html=True)
-    st.session_state.setdefault("ui_theme", "Sáng (AgriTech)")
-    ui_theme_name = st.selectbox(
+    _THEME_KEYS = list(THEMES.keys())
+    _QUICK_LABELS = ["☀ Sáng", "🌙 Tối", "☕ Ấm"]
+    _LABEL_TO_THEME = dict(zip(_QUICK_LABELS, _THEME_KEYS))
+    _THEME_TO_LABEL = dict(zip(_THEME_KEYS, _QUICK_LABELS))
+
+    if "ui_theme" not in st.session_state:
+        st.session_state["ui_theme"] = _THEME_KEYS[0]
+    if "sb_theme" not in st.session_state:
+        st.session_state["sb_theme"] = st.session_state["ui_theme"]
+    if "quick_theme_radio" not in st.session_state:
+        st.session_state["quick_theme_radio"] = _THEME_TO_LABEL[st.session_state["ui_theme"]]
+
+    def _on_sb_theme_change():
+        val = st.session_state["sb_theme"]
+        st.session_state["ui_theme"] = val
+        st.session_state["quick_theme_radio"] = _THEME_TO_LABEL[val]
+
+    def _on_quick_theme_change():
+        val = _LABEL_TO_THEME[st.session_state["quick_theme_radio"]]
+        st.session_state["ui_theme"] = val
+        st.session_state["sb_theme"] = val
+
+    st.selectbox(
         "Chế độ nền",
-        list(THEMES.keys()),
-        index=list(THEMES.keys()).index(st.session_state["ui_theme"]),
+        _THEME_KEYS,
         key="sb_theme",
+        on_change=_on_sb_theme_change,
     )
-    st.session_state["ui_theme"] = ui_theme_name
-    ui_accent_name = st.radio("Tông màu nhấn", list(ACCENTS.keys()), horizontal=True)
+    ui_theme_name = st.session_state["ui_theme"]
+    ui_accent_name = st.radio("Tông màu nhấn", list(ACCENTS.keys()), horizontal=True, key="ui_accent")
 
     _t = THEMES[ui_theme_name]
     _a = ACCENTS[ui_accent_name]
@@ -537,8 +558,23 @@ with st.sidebar:
       [data-testid="stMainBlockContainer"],
       [data-testid="stAppViewBlockContainer"],
       .main {{
-        background: {_t['bg_grad']} !important;
+        background-color: {_t['bg']} !important;
+        background-image: none !important;
         color: {_t['text']} !important;
+        transition: background-color 0.35s ease, color 0.25s ease !important;
+      }}
+      header[data-testid="stHeader"],
+      [data-testid="stToolbar"],
+      section[data-testid="stSidebar"],
+      section[data-testid="stSidebar"] > div,
+      .hero, .kpi-card, .glass-card, .sidebar-brand,
+      div[data-testid="stFileUploader"] section,
+      div[data-testid="stExpander"],
+      div[data-testid="stExpander"] summary,
+      div[data-baseweb="select"] > div,
+      div[data-baseweb="tab-list"],
+      button[data-baseweb="tab"] {{
+        transition: background-color 0.32s ease, color 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease !important;
       }}
       header[data-testid="stHeader"],
       [data-testid="stToolbar"] {{
@@ -751,20 +787,16 @@ with st.sidebar:
 # =============================================================================
 # HERO HEADER + QUICK THEME BAR (MOBILE FRIENDLY)
 # =============================================================================
-_q1, _q2 = st.columns([3, 1.35])
+_q1, _q2 = st.columns([2.6, 1.6])
 with _q2:
-    _quick_choice = st.radio(
+    st.radio(
         "Giao diện",
-        ["☀ Sáng", "🌙 Tối", "☕ Ấm"],
-        index=["Sáng (AgriTech)", "Tối (Studio)", "Ấm (Paper)"].index(st.session_state["ui_theme"]),
+        _QUICK_LABELS,
         horizontal=True,
         label_visibility="collapsed",
         key="quick_theme_radio",
+        on_change=_on_quick_theme_change,
     )
-    _map_q = {"☀ Sáng": "Sáng (AgriTech)", "🌙 Tối": "Tối (Studio)", "☕ Ấm": "Ấm (Paper)"}
-    if _map_q[_quick_choice] != st.session_state["ui_theme"]:
-        st.session_state["ui_theme"] = _map_q[_quick_choice]
-        st.rerun()
 
 st.markdown("""
 <div class="hero">
