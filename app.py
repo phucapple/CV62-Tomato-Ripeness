@@ -65,7 +65,7 @@ CUSTOM_CSS = """
   }
 
   .block-container {
-    padding-top: 1.2rem !important;
+    padding-top: 4.2rem !important;
     padding-bottom: 2.5rem !important;
     max-width: 1380px !important;
   }
@@ -517,6 +517,11 @@ with st.sidebar:
 
     _t = THEMES[ui_theme_name]
     _a = ACCENTS[ui_accent_name]
+    _input_bg = _t['surface'] if ui_theme_name != "Tối (Studio)" else "#14221C"
+    _code_bg = "#E6EDE8" if ui_theme_name == "Sáng (AgriTech)" else ("#EFE7DA" if ui_theme_name == "Ấm (Paper)" else "#182821")
+    _btn_bg = _t['surface']
+    _btn_text = _t['primary']
+    _btn_border = _t['border']
     st.markdown(f"""
     <style>
       :root {{
@@ -524,16 +529,156 @@ with st.sidebar:
         --border: {_t['border']}; --text: {_t['text']}; --muted: {_t['muted']};
         --primary: {_t['primary']}; --emerald: {_a['main']}; --emerald-soft: {_a['soft']};
       }}
-      html, body, [class*="css"], .stApp {{ background: {_t['bg_grad']} !important; color: {_t['text']} !important; }}
-      header[data-testid="stHeader"] {{ background: {_t['header_bg']} !important; border-bottom: 1px solid {_t['border']} !important; }}
-      section[data-testid="stSidebar"] {{ background: {_t['sidebar']} !important; border-right: 1px solid {_t['border']} !important; }}
-      .hero {{ background: {_t['hero_bg']} !important; border-top: 4px solid {_a['main']} !important; box-shadow: {_t['shadow']} !important; }}
+
+      /* App & Header */
+      html, body, [class*="css"], .stApp {{
+        background: {_t['bg_grad']} !important;
+        color: {_t['text']} !important;
+      }}
+      header[data-testid="stHeader"] {{
+        background: {_t['header_bg']} !important;
+        border-bottom: 1px solid {_t['border']} !important;
+      }}
+      header[data-testid="stHeader"] * {{
+        color: {_t['text']} !important;
+      }}
+      section[data-testid="stSidebar"] {{
+        background: {_t['sidebar']} !important;
+        border-right: 1px solid {_t['border']} !important;
+      }}
+
+      /* Force crisp text contrast on ALL Streamlit native labels & widgets */
+      .stApp label,
+      .stApp label p,
+      .stApp [data-testid="stWidgetLabel"],
+      .stApp [data-testid="stWidgetLabel"] p,
+      .stApp [data-testid="stMarkdownContainer"] p,
+      .stApp [data-testid="stMarkdownContainer"] li,
+      .stApp [data-testid="stCaptionContainer"],
+      .stApp [data-testid="stCaptionContainer"] p,
+      section[data-testid="stSidebar"] label,
+      section[data-testid="stSidebar"] p,
+      section[data-testid="stSidebar"] span,
+      section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+        color: {_t['text']} !important;
+        opacity: 1 !important;
+      }}
+      .stApp [data-testid="stCaptionContainer"] p,
+      section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+        color: {_t['muted']} !important;
+      }}
+      .stApp code, section[data-testid="stSidebar"] code {{
+        background: {_code_bg} !important;
+        color: {_t['primary']} !important;
+        border: 1px solid {_t['border']} !important;
+        padding: 1px 6px !important;
+        border-radius: 6px !important;
+      }}
+
+      /* Selectbox / Dropdown */
+      .stApp div[data-baseweb="select"] > div,
+      section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
+        background: {_input_bg} !important;
+        border: 1px solid {_t['border']} !important;
+        color: {_t['text']} !important;
+        border-radius: 10px !important;
+      }}
+      .stApp div[data-baseweb="select"] span,
+      .stApp div[data-baseweb="select"] svg {{
+        color: {_t['text']} !important;
+        fill: {_t['text']} !important;
+      }}
+      div[data-baseweb="popover"],
+      div[data-baseweb="popover"] ul,
+      div[data-baseweb="popover"] li {{
+        background: {_t['surface']} !important;
+        color: {_t['text']} !important;
+      }}
+
+      /* File Uploader (fixes black-on-black button & faded text) */
+      div[data-testid="stFileUploader"] section {{
+        background: {_t['surface']} !important;
+        border: 1.5px dashed {_a['main']} !important;
+        border-radius: 14px !important;
+      }}
+      div[data-testid="stFileUploader"] section *,
+      div[data-testid="stFileUploaderDropzoneInstructions"] span,
+      div[data-testid="stFileUploaderDropzoneInstructions"] small {{
+        color: {_t['muted']} !important;
+      }}
+      div[data-testid="stFileUploader"] button,
+      div[data-testid="stFileUploader"] button * {{
+        background: {_a['main']} !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+      }}
+
+      /* Expander & Camera / Secondary Buttons */
+      div[data-testid="stExpander"] {{
+        background: {_t['surface']} !important;
+        border: 1px solid {_t['border']} !important;
+        border-radius: 12px !important;
+      }}
+      div[data-testid="stExpander"] summary,
+      div[data-testid="stExpander"] summary p,
+      div[data-testid="stExpander"] summary svg {{
+        color: {_t['text']} !important;
+        fill: {_t['text']} !important;
+      }}
+      div[data-testid="stDownloadButton"] button,
+      div[data-testid="stButton"] button {{
+        background: {_btn_bg} !important;
+        color: {_btn_text} !important;
+        border: 1px solid {_btn_border} !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+      }}
+
+      /* Radio pills & Slider */
+      div[role="radiogroup"] label div[data-testid="stMarkdownContainer"] p {{
+        color: {_t['text']} !important;
+        font-weight: 500 !important;
+      }}
+      div[data-testid="stSlider"] [data-testid="stThumbValue"] {{
+        color: {_a['main']} !important;
+        font-weight: 700 !important;
+      }}
+
+      /* Hero & Custom Cards */
+      .hero {{
+        background: {_t['hero_bg']} !important;
+        border: 1px solid {_t['border']} !important;
+        border-top: 4px solid {_a['main']} !important;
+        box-shadow: {_t['shadow']} !important;
+      }}
+      .hero h1 {{ color: {_t['primary']} !important; }}
       .hero p {{ color: {_t['hero_sub']} !important; }}
-      .glass-card p, .glass-card li {{ color: {_t['card_text']} !important; }}
-      button[data-baseweb="tab"][aria-selected="true"] {{ background: {_a['main']} !important; color: {_t['tab_active_text']} !important; }}
-      div[data-testid="stFileUploader"] section {{ background: {_t['surface']} !important; border-color: {_a['main']} !important; }}
-      .sidebar-brand, .kpi-card, .glass-card, div[data-baseweb="tab-list"] {{ background: {_t['surface']} !important; border-color: {_t['border']} !important; }}
+      .sidebar-brand, .kpi-card, .glass-card, div[data-baseweb="tab-list"] {{
+        background: {_t['surface']} !important;
+        border: 1px solid {_t['border']} !important;
+      }}
       .sidebar-brand {{ border-left: 4px solid {_a['main']} !important; }}
+      .sidebar-brand h3, .glass-card h4, .kpi-value {{ color: {_t['primary']} !important; }}
+      .glass-card p, .glass-card li {{ color: {_t['card_text']} !important; }}
+
+      /* Tabs */
+      button[data-baseweb="tab"] {{
+        color: {_t['muted']} !important;
+        background: transparent !important;
+      }}
+      button[data-baseweb="tab"] p {{
+        color: {_t['muted']} !important;
+      }}
+      button[data-baseweb="tab"][aria-selected="true"] {{
+        background: {_a['main']} !important;
+        color: {_t['tab_active_text']} !important;
+        border-radius: 10px !important;
+      }}
+      button[data-baseweb="tab"][aria-selected="true"] p {{
+        color: {_t['tab_active_text']} !important;
+      }}
     </style>
     """, unsafe_allow_html=True)
 
