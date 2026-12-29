@@ -530,24 +530,32 @@ with st.sidebar:
         --primary: {_t['primary']}; --emerald: {_a['main']}; --emerald-soft: {_a['soft']};
       }}
 
-      /* App & Header */
-      html, body, [class*="css"], .stApp {{
+      /* 1. FIX FULL-CANVAS BACKGROUND (fixes white outer background in Dark mode) */
+      html, body, .stApp,
+      [data-testid="stAppViewContainer"],
+      [data-testid="stMain"],
+      [data-testid="stMainBlockContainer"],
+      [data-testid="stAppViewBlockContainer"],
+      .main {{
         background: {_t['bg_grad']} !important;
         color: {_t['text']} !important;
       }}
-      header[data-testid="stHeader"] {{
+      header[data-testid="stHeader"],
+      [data-testid="stToolbar"] {{
         background: {_t['header_bg']} !important;
         border-bottom: 1px solid {_t['border']} !important;
       }}
-      header[data-testid="stHeader"] * {{
+      header[data-testid="stHeader"] *,
+      [data-testid="stToolbar"] * {{
         color: {_t['text']} !important;
       }}
-      section[data-testid="stSidebar"] {{
+      section[data-testid="stSidebar"],
+      section[data-testid="stSidebar"] > div {{
         background: {_t['sidebar']} !important;
         border-right: 1px solid {_t['border']} !important;
       }}
 
-      /* Force crisp text contrast on ALL Streamlit native labels & widgets */
+      /* Crisp labels & text everywhere */
       .stApp label,
       .stApp label p,
       .stApp [data-testid="stWidgetLabel"],
@@ -575,28 +583,41 @@ with st.sidebar:
         border-radius: 6px !important;
       }}
 
-      /* Selectbox / Dropdown */
-      .stApp div[data-baseweb="select"] > div,
-      section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
-        background: {_input_bg} !important;
-        border: 1px solid {_t['border']} !important;
+      /* 2. FIX SELECTBOX & DROPDOWN POPOVER (fixes black boxes in Light/Warm mode) */
+      div[data-baseweb="select"],
+      div[data-baseweb="select"] > div,
+      div[data-baseweb="select"] div {{
+        background-color: {_input_bg} !important;
         color: {_t['text']} !important;
+        border-color: {_t['border']} !important;
+      }}
+      div[data-baseweb="select"] > div {{
+        border: 1px solid {_t['border']} !important;
         border-radius: 10px !important;
       }}
-      .stApp div[data-baseweb="select"] span,
-      .stApp div[data-baseweb="select"] svg {{
+      div[data-baseweb="select"] span,
+      div[data-baseweb="select"] input,
+      div[data-baseweb="select"] svg {{
         color: {_t['text']} !important;
         fill: {_t['text']} !important;
       }}
       div[data-baseweb="popover"],
-      div[data-baseweb="popover"] ul,
-      div[data-baseweb="popover"] li {{
-        background: {_t['surface']} !important;
+      div[data-baseweb="popover"] > div,
+      ul[role="listbox"],
+      ul[role="listbox"] li,
+      li[role="option"] {{
+        background-color: {_t['surface']} !important;
         color: {_t['text']} !important;
       }}
+      li[role="option"]:hover,
+      li[role="option"][aria-selected="true"] {{
+        background-color: {_a['soft']} !important;
+        color: {_t['primary']} !important;
+      }}
 
-      /* File Uploader (fixes black-on-black button & faded text) */
-      div[data-testid="stFileUploader"] section {{
+      /* 3. FIX FILE UPLOADER */
+      div[data-testid="stFileUploader"] section,
+      div[data-testid="stFileUploaderDropzone"] {{
         background: {_t['surface']} !important;
         border: 1.5px dashed {_a['main']} !important;
         border-radius: 14px !important;
@@ -615,18 +636,28 @@ with st.sidebar:
         font-weight: 600 !important;
       }}
 
-      /* Expander & Camera / Secondary Buttons */
-      div[data-testid="stExpander"] {{
+      /* 4. FIX EXPANDER HEADER (fixes black camera bar in Light/Warm mode) */
+      div[data-testid="stExpander"],
+      div[data-testid="stExpander"] details,
+      div[data-testid="stExpander"] summary,
+      div[data-testid="stExpander"] > details > summary {{
         background: {_t['surface']} !important;
-        border: 1px solid {_t['border']} !important;
+        color: {_t['text']} !important;
+        border-color: {_t['border']} !important;
         border-radius: 12px !important;
       }}
-      div[data-testid="stExpander"] summary,
-      div[data-testid="stExpander"] summary p,
+      div[data-testid="stExpander"] {{
+        border: 1px solid {_t['border']} !important;
+      }}
+      div[data-testid="stExpander"] summary *,
       div[data-testid="stExpander"] summary svg {{
         color: {_t['text']} !important;
         fill: {_t['text']} !important;
       }}
+      div[data-testid="stExpanderDetails"] {{
+        background: {_t['surface']} !important;
+      }}
+
       div[data-testid="stDownloadButton"] button,
       div[data-testid="stButton"] button {{
         background: {_btn_bg} !important;
